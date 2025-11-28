@@ -9,13 +9,17 @@ string city[20];             // city names
 int dist[20][20];            // distance matrix
 int visited[20];
 int bestCost = INT_MAX;
+string bestPath[20];
 
-// FIXED: size changed to 21 to prevent overflow
-string bestPath[21];
-string currPath[21];
+// Temporary path for backtracking
+string currPath[20];
 
 void tsp(int pos, int count, int cost)
 {
+    // ---- Pruning (branch-and-bound) ----
+    if (cost >= bestCost) 
+        return;
+
     if (count == n) {
         // Return to start city
         cost += dist[pos][0];
@@ -25,8 +29,7 @@ void tsp(int pos, int count, int cost)
 
             for (int i = 0; i < n; i++)
                 bestPath[i] = currPath[i];
-
-            bestPath[n] = city[0];  // complete cycle (SAFE NOW)
+            bestPath[n] = city[0];  // complete cycle
         }
         return;
     }
@@ -73,11 +76,10 @@ int main()
             cin >> dist[i][j];
         }
     }
-
-    // FIXED: Initialize visited[] fully
-    for (int i = 0; i < n; i++)
-        visited[i] = 0;
-
+    // Initialize
+    for(int i=0; i<n; i++)
+        visited[i]=0;//initializing visited[] array to 0
+    
     visited[0] = 1; // start from city 0
     currPath[0] = city[0];
 
@@ -94,7 +96,6 @@ int main()
         cout << bestPath[i];
         if (i < n) cout << " -> ";
     }
-
     cout << "\n\nTotal Minimum Cost = " << bestCost << "\n";
 
     return 0;
